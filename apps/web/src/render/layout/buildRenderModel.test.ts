@@ -120,4 +120,25 @@ describe('buildRenderModel', () => {
       new Set(['root', 'extinct-branch'])
     );
   });
+
+  it('applies correct and incorrect path statuses to rendered nodes', () => {
+    const tree = makeTreeWithExtinctTerminal();
+    const model = buildRenderModel(tree, {
+      currentNodeId: 'extinct-tip',
+      hoveredNodeId: null,
+      visitedNodeIds: ['root', 'extinct-branch', 'extinct-tip'],
+      visibleNodeIds: ['root', 'extinct-branch', 'extinct-tip', 'extant-tip'],
+      pathStatusByNodeId: {
+        root: 'correct',
+        'extinct-branch': 'incorrect',
+        'extinct-tip': 'incorrect',
+        'extant-tip': 'correct'
+      }
+    });
+
+    expect(model.nodes.find((node) => node.id === 'root')?.pathStatus).toBe('correct');
+    expect(model.nodes.find((node) => node.id === 'extinct-branch')?.pathStatus).toBe('incorrect');
+    expect(model.nodes.find((node) => node.id === 'extinct-tip')?.pathStatus).toBe('incorrect');
+    expect(model.nodes.find((node) => node.id === 'extant-tip')?.pathStatus).toBe('correct');
+  });
 });

@@ -228,6 +228,55 @@ body {
   transform: translateX(-50%);
   bottom: 16px;
   width: min(660px, calc(100% - 32px));
+  max-height: calc(100vh - 120px);
+  overflow-y: auto;
+}
+
+.decision-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.decision-card-header > .decision-title-row,
+.decision-card-header > h2 {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.decision-card-header > h2 {
+  margin: 0;
+}
+
+.decision-card-controls {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 0.4rem;
+}
+
+.popup-close {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.5rem;
+  padding: 0;
+}
+
+.panel-chevron {
+  width: 1rem;
+  height: 1rem;
+  border-right: 3px solid currentColor;
+  border-bottom: 3px solid currentColor;
+  transform: translateY(-0.2rem) rotate(45deg);
+}
+
+.panel-chevron.up {
+  transform: translateY(0.2rem) rotate(225deg);
+}
+
+.decision-card.collapsed {
+  padding-block: 10px;
 }
 
 .decision-description {
@@ -558,6 +607,59 @@ input[type='range'] {
   padding: 0.6rem;
 }
 
+.path-comparison {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.55rem 0 0.75rem;
+  padding: 0.55rem;
+  border: 1px solid rgba(167, 222, 182, 0.2);
+  border-radius: 8px;
+  background: rgba(5, 16, 20, 0.35);
+  text-align: left;
+}
+
+.path-legend,
+.result-path {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.45rem;
+}
+
+.path-key,
+.path-node {
+  font-weight: 650;
+}
+
+.path-key::before {
+  content: '';
+  display: inline-block;
+  width: 0.55rem;
+  height: 0.55rem;
+  margin-right: 0.3rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.path-node.correct,
+.path-key.correct {
+  color: #5bff93;
+}
+
+.path-node.incorrect,
+.path-key.incorrect {
+  color: #ff5b70;
+}
+
+.path-separator {
+  color: #94a8ad;
+}
+
+.result-path strong {
+  color: #e7f2f4;
+  white-space: nowrap;
+}
+
 .error-text {
   margin-top: 0.7rem;
   color: #ffc6bf;
@@ -583,6 +685,11 @@ li {
     max-width: none;
   }
 
+  .decision-card {
+    max-height: none;
+    overflow: visible;
+  }
+
   .top-hud,
   .decision-card {
     margin-bottom: 12px;
@@ -603,6 +710,10 @@ li {
 
   .top-actions-row {
     justify-content: flex-start;
+  }
+
+  .decision-card-header {
+    flex-wrap: wrap;
   }
 
   .hud-chip {

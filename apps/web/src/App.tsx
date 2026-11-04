@@ -4,7 +4,7 @@ import type {
   ScientificPhylogeny,
   TargetDifficultyMetadata
 } from '@evo-tree/domain';
-import { fixtureScientificPhylogeny, resolveNodeLabel } from '@evo-tree/domain';
+import { fixtureScientificPhylogeny, getLineage, resolveNodeLabel } from '@evo-tree/domain';
 import {
   assignTarget,
   backtrack,
@@ -316,6 +316,7 @@ function App() {
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [difficultyPanelOpen, setDifficultyPanelOpen] = useState(false);
   const [statusPanelOpen, setStatusPanelOpen] = useState(false);
+  const [decisionPanelCollapsed, setDecisionPanelCollapsed] = useState(false);
   const [manualDepth, setManualDepth] = useState<number | null>(null);
   const [manualMaxChoices, setManualMaxChoices] = useState<number | null>(null);
   const [manualFamiliarity, setManualFamiliarity] = useState<number | null>(null);
@@ -469,6 +470,52 @@ function App() {
   const availableChoiceIds =
     session.phase === 'active' ? getAvailableChoices(session, playableTree) : [];
 
+  const resultCorrectPathNodeIds = useMemo(
+    () =>
+      session.phase === 'results' && session.results
+        ? getLineage(playableTree, session.results.targetId)
+        : [],
+    [playableTree, session.phase, session.results]
+  );
+  const resultAttemptPathNodeIds = useMemo(
+    () =>
+      session.phase === 'results' && session.results
+        ? getLineage(playableTree, session.results.arrivedNodeId)
+        : [],
+    [playableTree, session.phase, session.results]
+  );
+  const resultPathStatusByNodeId = useMemo<Record<string, 'correct' | 'incorrect'>>(() => {
+    if (session.phase !== 'results' || !session.results) {
+      return {};
+    }
+
+    const correctPath = new Set(resultCorrectPathNodeIds);
+    const statusByNodeId: Record<string, 'correct' | 'incorrect'> = {};
+
+    for (const nodeId of resultCorrectPathNodeIds) {
+      statusByNodeId[nodeId] = 'correct';
+    }
+
+    for (const nodeId of resultAttemptPathNodeIds) {
+      if (!correctPath.has(nodeId)) {
+        statusByNodeId[nodeId] = 'incorrect';
+      }
+    }
+
+    return statusByNodeId;
+  }, [resultAttemptPathNodeIds, resultCorrectPathNodeIds, session.phase, session.results]);
+  const resultVisibleNodeIds = useMemo(
+    () =>
+      session.phase === 'results'
+        ? [...new Set([
+            ...session.visitedNodeIds,
+            ...resultAttemptPathNodeIds,
+            ...resultCorrectPathNodeIds
+          ])]
+        : session.visitedNodeIds,
+    [resultAttemptPathNodeIds, resultCorrectPathNodeIds, session.phase, session.visitedNodeIds]
+  );
+
   const availableChoiceNodes = availableChoiceIds
     .map((choiceId) => playableTree.nodesById[choiceId])
     .filter((node): node is PhyloNode => Boolean(node));
@@ -545,7 +592,8 @@ function App() {
         currentNodeId: session.currentNodeId,
         hoveredNodeId,
         visitedNodeIds: session.visitedNodeIds,
-        ...(hasStartedGame ? { visibleNodeIds: session.visitedNodeIds } : {}),
+        ...(hasStartedGame ? { visibleNodeIds: resultVisibleNodeIds } : {}),
+        pathStatusByNodeId: resultPathStatusByNodeId,
         focusNodeId: session.currentNodeId,
         focusStrength: 0.24,
         nodeImageById,
@@ -554,9 +602,10 @@ function App() {
     [
       hoveredNodeId,
       hasStartedGame,
-      isActiveGame,
       nodeImageById,
       playableTree,
+      resultPathStatusByNodeId,
+      resultVisibleNodeIds,
       session.currentNodeId,
       session.visitedNodeIds
     ]
@@ -769,6 +818,18 @@ function App() {
     }
 
     const camera = cameraRef.current;
+    if (session.phase === 'results') {
+      animateCameraTo(
+        fitCameraToBounds(
+          renderModel.bounds,
+          camera.viewportWidth,
+          camera.viewportHeight
+        )
+      );
+      lastFocusedSessionKeyRef.current = focusKey;
+      return;
+    }
+
     animateCameraTo(
       fitCameraToFocus(
         renderModel.bounds,
@@ -1166,7 +1227,6 @@ function App() {
                   >
                     <div className="row">
                       <p className="label">Layer Boundaries</p>
-
                     </div>
                     <ul>
                       <li>Source Data: species-list parser + TXT repository</li>
@@ -1264,10 +1324,32 @@ function App() {
           </div>
         </section>
 
-        <section className="decision-card panel" aria-label="Decision lens preview">
-          {currentNode ? (
-            <NodeHeading node={currentNode} showWikipediaLink={!hasStartedGame} />
-          ) : <h2>Unknown node</h2>}
+        <section
+          className={`decision-card panel${decisionPanelCollapsed ? ' collapsed' : ''}`}
+          aria-label="Decision lens preview"
+        >
+          <div className="decision-card-header">
+            {currentNode ? (
+              <NodeHeading node={currentNode} showWikipediaLink={!hasStartedGame} />
+            ) : <h2>Unknown node</h2>}
+            <div className="decision-card-controls">
+              <button
+                type="button"
+                className="ghost popup-close"
+                onClick={() => setDecisionPanelCollapsed((value) => !value)}
+                aria-expanded={!decisionPanelCollapsed}
+                aria-label={`${decisionPanelCollapsed ? 'Maximize' : 'Minimize'} species details and game panel`}
+                title={`${decisionPanelCollapsed ? 'Maximize' : 'Minimize'} species details and game panel`}
+              >
+                <span
+                  className={`panel-chevron${decisionPanelCollapsed ? ' up' : ''}`}
+                  aria-hidden="true"
+                />
+              </button>
+            </div>
+          </div>
+          {!decisionPanelCollapsed ? (
+          <>
           {currentMediaAsset ? (
             <figure className="node-media">
               <img src={currentMediaAsset.thumbnailUrl ?? currentMediaAsset.url} alt={currentMediaAsset.title ?? currentNode?.displayName ?? 'Taxon image'} loading="lazy" />
@@ -1347,6 +1429,34 @@ function App() {
           {session.phase === 'results' && session.results ? (
             <div className="results-box">
               <p className="label">Results</p>
+              <section className="path-comparison" aria-label="Path comparison">
+                <p className="path-legend">
+                  <span className="path-key correct">Correct path</span>
+                  <span className="path-key incorrect">Incorrect choices</span>
+                </p>
+                <p className="result-path" aria-label="Correct path to target">
+                  <strong>Target path:</strong>{' '}
+                  {resultCorrectPathNodeIds.map((nodeId, index) => (
+                    <span key={nodeId}>
+                      {index > 0 ? <span className="path-separator"> → </span> : null}
+                      <span className="path-node correct">{nodeDisplayName(nodeId)}</span>
+                    </span>
+                  ))}
+                </p>
+                <p className="result-path" aria-label="Your path">
+                  <strong>Your path:</strong>{' '}
+                  {resultAttemptPathNodeIds.map((nodeId, index) => (
+                    <span key={nodeId}>
+                      {index > 0 ? <span className="path-separator"> → </span> : null}
+                      <span
+                        className={`path-node ${resultPathStatusByNodeId[nodeId] ?? 'correct'}`}
+                      >
+                        {nodeDisplayName(nodeId)}
+                      </span>
+                    </span>
+                  ))}
+                </p>
+              </section>
               <p>
                 Arrived: {nodeDisplayName(session.results.arrivedNodeId)} | Target:{' '}
                 {nodeDisplayName(session.results.targetId)}
@@ -1376,6 +1486,8 @@ function App() {
           ) : null}
 
           {errorText ? <p className="error-text">{errorText}</p> : null}
+          </>
+          ) : null}
         </section>
       </main>
     </div>

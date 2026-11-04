@@ -194,13 +194,19 @@ export class CanvasTreeRenderer implements TreeRenderer {
       const controlX1 = x1 + forwardDelta;
       const controlX2 = x2 - forwardDelta;
 
-      ctx.strokeStyle = node.isOnVisitedPath
-        ? 'rgba(126, 255, 211, 0.8)'
-        : 'rgba(111, 149, 160, 0.45)';
+      ctx.strokeStyle = node.pathStatus === 'correct'
+        ? 'rgba(91, 255, 147, 0.92)'
+        : node.pathStatus === 'incorrect'
+          ? 'rgba(255, 91, 112, 0.92)'
+          : node.isOnVisitedPath
+            ? 'rgba(126, 255, 211, 0.8)'
+            : 'rgba(111, 149, 160, 0.45)';
 
-      ctx.lineWidth = node.isOnVisitedPath
-        ? clamp(1.8, 5, 1.5 + this.camera.zoom * 2.6)
-        : clamp(1, 2.8, 0.8 + this.camera.zoom * 1.2);
+      ctx.lineWidth = node.pathStatus
+        ? clamp(2.4, 6, 2 + this.camera.zoom * 3)
+        : node.isOnVisitedPath
+          ? clamp(1.8, 5, 1.5 + this.camera.zoom * 2.6)
+          : clamp(1, 2.8, 0.8 + this.camera.zoom * 1.2);
 
       ctx.beginPath();
       ctx.moveTo(x1, y1);
@@ -279,7 +285,11 @@ export class CanvasTreeRenderer implements TreeRenderer {
       if (node.isCurrent) {
         ctx.beginPath();
         ctx.arc(x, y, radius + 9, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(120, 255, 210, 0.18)';
+        ctx.fillStyle = node.pathStatus === 'incorrect'
+          ? 'rgba(255, 91, 112, 0.2)'
+          : node.pathStatus === 'correct'
+            ? 'rgba(91, 255, 147, 0.18)'
+            : 'rgba(120, 255, 210, 0.18)';
         ctx.fill();
       }
 
@@ -288,14 +298,18 @@ export class CanvasTreeRenderer implements TreeRenderer {
       ctx.fillStyle = 'rgba(8, 18, 25, 0.95)';
       ctx.fill();
 
-      ctx.lineWidth = node.isCurrent ? 3 : node.isHovered ? 2.6 : node.isOnVisitedPath ? 2.1 : 1.6;
-      ctx.strokeStyle = node.isCurrent
-        ? '#89ffd0'
-        : node.isHovered
-          ? '#ffe199'
-          : node.isOnVisitedPath
-            ? '#9ef1d2'
-            : 'rgba(163, 199, 210, 0.52)';
+      ctx.lineWidth = node.isCurrent ? 3 : node.isHovered ? 2.6 : node.pathStatus ? 2.8 : node.isOnVisitedPath ? 2.1 : 1.6;
+      ctx.strokeStyle = node.pathStatus === 'correct'
+        ? '#5bff93'
+        : node.pathStatus === 'incorrect'
+          ? '#ff5b70'
+          : node.isCurrent
+            ? '#89ffd0'
+            : node.isHovered
+              ? '#ffe199'
+              : node.isOnVisitedPath
+                ? '#9ef1d2'
+                : 'rgba(163, 199, 210, 0.52)';
       ctx.stroke();
 
       const image = node.imageUrl ? this.getLoadedImage(node.imageUrl) : null;

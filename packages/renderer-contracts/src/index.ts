@@ -30,6 +30,7 @@ export interface RenderNode {
   isCurrent: boolean;
   isHovered: boolean;
   isOnVisitedPath: boolean;
+  pathStatus?: 'correct' | 'incorrect';
 }
 
 export interface TreeRenderer {

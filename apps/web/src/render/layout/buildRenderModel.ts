@@ -15,6 +15,7 @@ export interface BuildRenderModelOptions {
   currentNodeId: string;
   hoveredNodeId: string | null;
   visitedNodeIds: ReadonlyArray<string>;
+  pathStatusByNodeId?: Readonly<Record<string, 'correct' | 'incorrect'>>;
   visibleNodeIds?: ReadonlyArray<string>;
   focusNodeId?: string | null;
   focusStrength?: number;
@@ -79,7 +80,10 @@ export function buildRenderModel(
       fallbackMonogram: monogramFromLabel(metric.label),
       isCurrent,
       isHovered,
-      isOnVisitedPath
+      isOnVisitedPath,
+      ...(options.pathStatusByNodeId?.[metric.id]
+        ? { pathStatus: options.pathStatusByNodeId[metric.id] }
+        : {})
     };
     });
 
