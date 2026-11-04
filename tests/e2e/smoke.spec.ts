@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 test('game results show correct and attempted paths', async ({ page }) => {
   await page.goto('/');
 
+  await expect(page.getByText('ui-overhaul', { exact: true })).toBeVisible();
   await expect(page.getByLabel('Current target species')).toContainText('Pending Selection');
   await expect(page.getByRole('region', { name: 'Decision lens preview' })).toBeVisible();
   await expect(page.getByLabel('Evolution tree canvas')).toBeVisible();

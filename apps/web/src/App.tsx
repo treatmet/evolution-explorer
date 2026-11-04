@@ -1087,6 +1087,8 @@ function App() {
         <section className="top-hud panel" aria-label="Inline control bar">
           <div className="top-hud-row">
             <div className="top-hud-left">
+              <span className="branch-badge">ui-overhaul</span>
+
               <div
                 className="hud-chip mode-indicator"
                 aria-label={`Current mode: ${hasStartedGame ? 'Game' : 'Explore'}`}

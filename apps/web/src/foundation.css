@@ -87,6 +87,19 @@ body {
   flex-wrap: wrap;
 }
 
+.branch-badge {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid rgba(160, 212, 223, 0.36);
+  border-radius: 999px;
+  background: rgba(20, 44, 53, 0.6);
+  color: #84cdb9;
+  font-size: 0.7rem;
+  font-weight: 700;
+  height: 32px;
+  padding: 0 12px;
+}
+
 .hud-item {
   position: relative;
 }
