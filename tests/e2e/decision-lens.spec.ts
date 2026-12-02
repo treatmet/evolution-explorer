@@ -81,14 +81,35 @@ test(`decision lens keeps credits in information and shows target names (descrip
   expect(positions.title).toBeLessThan(positions.scientific);
   expect(positions.scientific).toBeLessThan(positions.image);
 
+  await expect(page.locator('body')).toHaveCSS('cursor', 'grab');
+  await expect(lens.getByRole('heading', { name: 'Common pinmould', exact: true })).toHaveCSS('cursor', 'grab');
+  await expect(wikipedia).toHaveCSS('cursor', 'pointer');
+  await expect(page.getByRole('button', { name: 'Start Game', exact: true })).toHaveCSS('cursor', 'pointer');
+  await page.getByRole('button', { name: 'Difficulty quick control' }).click();
+  await expect(page.getByLabel('Master difficulty: 55%')).toHaveCSS('cursor', 'pointer');
+  await expect(page.locator('label[for="masterDifficulty"]')).toHaveCSS('cursor', 'pointer');
+  await page.getByRole('button', { name: 'Difficulty quick control' }).click();
+
+  await page.getByRole('button', { name: 'Minimize species details and game panel' }).click();
+  const canvas = page.getByLabel('Evolution tree canvas');
+  await expect(async () => {
+    await canvas.hover();
+    await expect(canvas).toHaveCSS('cursor', 'pointer');
+  }).toPass();
+  await canvas.hover({ position: { x: 10, y: 200 } });
+  await expect(canvas).toHaveCSS('cursor', 'grab');
+  await page.getByRole('button', { name: 'Maximize species details and game panel' }).click();
+
   await page.getByRole('button', { name: 'Toggle information and credits' }).click();
   const information = page.getByRole('region', { name: 'Information and credits', exact: true });
   await expect(information.getByRole('region', { name: 'Selected node image credit', exact: true })).toContainText('Test contributor');
+  await expect(information.getByText('Tree image credits', { exact: true })).toHaveCSS('cursor', 'pointer');
   await information.getByText('Tree image credits', { exact: true }).click();
   await expect(information.locator('.media-credits li')).toContainText('Test contributor');
   await expect(information.locator('.media-credits li a', { hasText: 'CC BY-SA 4.0' })).toHaveAttribute('href', 'https://creativecommons.org/licenses/by-sa/4.0/');
   await page.getByRole('button', { name: 'Toggle information and credits' }).click();
   await page.getByRole('button', { name: 'Start Game', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Difficulty quick control' })).toHaveCSS('cursor', 'grab');
   await expect(page.getByLabel('Current target species')).toContainText('Common pinmould');
   await expect(lens.getByRole('heading', { name: 'Common pinmould', exact: true })).toBeVisible();
   await expect(lens.locator('.node-scientific-name i')).toHaveText('Mucor mucedo');

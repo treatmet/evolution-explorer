@@ -6,10 +6,26 @@
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
+  cursor: grab;
 }
 
 * {
   box-sizing: border-box;
+}
+
+button:enabled,
+a[href],
+summary,
+input:enabled,
+select:enabled,
+label[for],
+[role='button']:not([aria-disabled='true']) {
+  cursor: pointer;
+}
+
+:disabled,
+[aria-disabled='true'] {
+  cursor: grab;
 }
 
 body {
@@ -48,8 +64,8 @@ body {
   cursor: grab;
 }
 
-.tree-canvas:active {
-  cursor: grabbing;
+.tree-canvas.node-hovered {
+  cursor: pointer;
 }
 
 .panel {
@@ -111,7 +127,7 @@ body {
 
 .hud-chip-button:disabled {
   opacity: 0.5;
-  cursor: not-allowed;
+  cursor: grab;
 }
 
 .hud-chip-icon {
@@ -516,7 +532,7 @@ input[type='range'] {
 
 .ghost:disabled {
   opacity: 0.45;
-  cursor: not-allowed;
+  cursor: grab;
 }
 
 .tiny {

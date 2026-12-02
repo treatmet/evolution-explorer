@@ -1074,7 +1074,7 @@ function App() {
       <main className="viewport" aria-label="Scientific tree viewport">
         <canvas
           ref={canvasRef}
-          className="tree-canvas"
+          className={`tree-canvas${hoveredNodeId !== null ? ' node-hovered' : ''}`}
           onWheel={onWheel}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}

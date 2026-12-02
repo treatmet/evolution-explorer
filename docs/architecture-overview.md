@@ -20,3 +20,14 @@ flowchart LR
 - `@evo-tree/web`: React HUD and viewport shell.
 - `@evo-tree/data-refresh`: explicit data-refresh workflow command entrypoint.
 
+## Canvas node presentation
+
+Node radii use a 1.5x size multiplier for larger image previews. Current and visited
+nodes retain their relative sizes; hovering highlights the border and label without
+changing the node radius or image size.
+Hit testing retains the last drawn node and label geometry between model updates
+and the next frame, excluding removed nodes, so hover updates do not temporarily
+clear the pointer target.
+The application uses an open-hand cursor by default, with a pointing-hand cursor
+over rendered nodes and labels, enabled controls, links, and expandable summaries.
+

@@ -76,8 +76,9 @@ export class CanvasTreeRenderer implements TreeRenderer {
     }));
 
     this.nodesById = new Map(this.nodes.map((node) => [node.id, node]));
-    this.labelHitRects = [];
-    this.lastNodePlacements = [];
+    // Keep hit areas aligned with the last drawn frame until the next render.
+    this.labelHitRects = this.labelHitRects.filter((entry) => this.nodesById.has(entry.nodeId));
+    this.lastNodePlacements = this.lastNodePlacements.filter((entry) => this.nodesById.has(entry.node.id));
   }
 
   setCamera(camera: CameraState): void {
@@ -568,9 +569,9 @@ export class CanvasTreeRenderer implements TreeRenderer {
   }
 
   private nodeRadius(node: RenderNode): number {
-    const base = node.isCurrent ? 25 : node.isHovered ? 22 : node.isOnVisitedPath ? 19 : 16;
+    const base = node.isCurrent ? 25 : node.isOnVisitedPath ? 19 : 16;
     const zoomScale = clamp(0.56, 1.08, 0.56 + this.camera.zoom * 0.34);
-    return base * zoomScale;
+    return base * zoomScale * 2.0;
   }
 
   private getLoadedImage(url: string): HTMLImageElement | null {
