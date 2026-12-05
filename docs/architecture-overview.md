@@ -55,3 +55,9 @@ Branches use gently bowed curves, descendant-weighted widths, and a subtle outer
 stroke; visited and scored paths retain their existing green/red semantics. Label
 backplates preserve readability over landscapes. Node sizing and hit areas are unchanged.
 
+Reaching the exact target at a terminal node turns the decision lens gold and launches
+a single, screen-wide confetti burst. Quit scoring and incorrect endpoints do not
+celebrate. Confetti is non-interactive, is removed after 4.8 seconds, and is suppressed
+for reduced-motion preferences. The gold card persists until the next run or exploration;
+collapsing or reopening it does not replay the burst.
+

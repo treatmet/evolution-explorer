@@ -114,5 +114,9 @@ test(`decision lens keeps credits in information and shows target names (descrip
   await expect(lens.getByRole('heading', { name: 'Common pinmould', exact: true })).toBeVisible();
   await expect(lens.locator('.node-scientific-name i')).toHaveText('Mucor mucedo');
   await expect(lens.locator('.wikipedia-link')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Quit / Score Now', exact: true }).click();
+  await expect(lens).toContainText('Phylogenetic Relatedness Score: 100');
+  await expect(lens).not.toHaveClass(/victory/);
+  await expect(page.locator('.victory-confetti')).toHaveCount(0);
 });
 }

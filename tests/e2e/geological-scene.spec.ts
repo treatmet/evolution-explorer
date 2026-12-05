@@ -21,6 +21,16 @@ test('game landscapes follow the selected node and reset when returning to explo
     confidence: 'high',
     provenance: []
   }));
+  nodes[0]!.childIds.push('wrong-endpoint');
+  nodes.push({
+    ...nodes.at(-1)!,
+    id: 'wrong-endpoint',
+    parentId: eras[0]!,
+    childIds: [],
+    displayName: 'Wrong endpoint',
+    names: { singular: 'Wrong endpoint', plural: 'Wrong endpoint', clade: 'Wrong endpoint', provenance: 'seed' },
+    isTargetEligible: false
+  });
   await page.route('**/data/approved/latest.json', (route) => route.fulfill({
     json: { datasetVersion: 'scenes', fileName: 'dataset-scenes.json', generatedAt: '2026-12-05T00:00:00Z' }
   }));
@@ -32,6 +42,7 @@ test('game landscapes follow the selected node and reset when returning to explo
     }
   }));
   await page.setViewportSize({ width: 1365, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
   const viewport = page.getByRole('main');
   const lens = page.getByRole('region', { name: 'Decision lens preview' });
@@ -60,7 +71,53 @@ test('game landscapes follow the selected node and reset when returning to explo
     }
   }
   await expect(lens.getByText('Results', { exact: true })).toBeVisible();
+  await expect(lens).toHaveClass(/victory/);
+  await expect(lens.getByRole('status')).toHaveText('Target reached. Perfect path!');
+  await expect(lens.getByText('Correct path', { exact: true })).toBeVisible();
+  await expect(lens.getByText('Incorrect choices', { exact: true })).toHaveCount(0);
+  await expect(lens.getByLabel('Correct path to target')).toHaveCount(0);
+  await expect(lens.getByLabel('Your path')).toContainText('cenozoic lineage');
+  await expect(lens).toHaveCSS('background-image', /255, 231, 163/);
+  const confetti = page.locator('.victory-confetti');
+  await expect(confetti).toBeVisible();
+  await expect(confetti).toHaveCSS('pointer-events', 'none');
+  await expect(confetti.locator('span').first()).toHaveCSS('animation-name', 'victory-confetti-flight');
+  const flight = await confetti.locator('span').nth(1).evaluate((particle) => {
+    const animation = particle.getAnimations()[0]!;
+    const currentTime = animation.currentTime;
+    animation.currentTime = 0;
+    const launchY = particle.getBoundingClientRect().top;
+    animation.currentTime = Number(animation.effect!.getTiming().duration) * 0.45;
+    const apexY = particle.getBoundingClientRect().top;
+    animation.currentTime = currentTime;
+    return { launchY, apexY };
+  });
+  expect(flight.launchY).toBeGreaterThan(900);
+  expect(flight.apexY).toBeLessThan(270);
+  await expect(confetti).toHaveCount(0, { timeout: 6000 });
+  await lens.getByRole('button', { name: 'Minimize species details and game panel' }).click();
+  await lens.getByRole('button', { name: 'Maximize species details and game panel' }).click();
+  await expect(lens).toHaveClass(/victory/);
+  await expect(confetti).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Try Again', exact: true }).click();
+  await expect(lens).not.toHaveClass(/victory/);
+  await expect(confetti).toHaveCount(0);
+  await page.getByRole('button', { name: 'Quit / Score Now', exact: true }).click();
+  await expect(lens).not.toHaveClass(/victory/);
+  await expect(confetti).toHaveCount(0);
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.getByRole('button', { name: 'Try Again', exact: true }).click();
+  for (const era of eras.slice(1)) {
+    await lens.getByRole('button', { name: new RegExp(`^${era} lineage`) }).click();
+  }
+  await expect(lens).toHaveClass(/victory/);
+  await expect(confetti).toBeHidden();
+  await expect(confetti.locator('span').first()).toHaveCSS('animation-name', 'none');
   await page.getByRole('button', { name: 'Return to Explore', exact: true }).click();
+  await expect(lens).not.toHaveClass(/victory/);
+  await expect(confetti).toHaveCount(0);
   await expect(viewport).toHaveAttribute('data-era', 'explore');
   await expect(page.locator('.timeline-era.selected')).toHaveCount(0);
 
@@ -83,5 +140,12 @@ test('game landscapes follow the selected node and reset when returning to explo
     const action = (await page.getByRole('button', { name, exact: true }).boundingBox())!;
     expect(action.x + action.width).toBeLessThanOrEqual(390);
   }
+  await lens.getByRole('button', { name: /^Wrong endpoint/ }).click();
+  await expect(lens.getByText('Incorrect choices', { exact: true })).toBeVisible();
+  await expect(lens.getByLabel('Correct path to target')).toContainText('cenozoic lineage');
+  await expect(lens.getByLabel('Your path')).toContainText('Wrong endpoint');
+  await expect(lens.getByText('Results', { exact: true })).toBeVisible();
+  await expect(lens).not.toHaveClass(/victory/);
+  await expect(confetti).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });

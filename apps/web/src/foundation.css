@@ -629,6 +629,109 @@ input[type='range'] {
   padding: 0.6rem;
 }
 
+.decision-card.victory {
+  background: linear-gradient(145deg, #ffe7a3, #eac25b 65%, #d8a938);
+  border-color: #ffe9a6;
+  color: #302711;
+  box-shadow: 0 0 36px rgba(246, 191, 69, 0.28), 0 16px 40px rgba(0, 0, 0, 0.35);
+  scrollbar-color: #9e7528 transparent;
+}
+
+.victory h2,
+.victory .label,
+.victory .decision-description,
+.victory .decision-description-source,
+.victory .node-scientific-name,
+.victory .tiny,
+.victory .decision-eyebrow span,
+.victory .result-path strong,
+.victory .path-separator {
+  color: #443615;
+}
+
+.victory .description-link,
+.victory .decision-description-source a {
+  color: #234e62;
+  border-bottom-color: rgba(35, 78, 98, 0.45);
+}
+
+.victory .metric-chip,
+.victory .trait-chip,
+.victory .popup-close {
+  color: #443615;
+  border-color: rgba(93, 65, 18, 0.35);
+  background: rgba(255, 248, 218, 0.4);
+}
+
+.victory .results-box,
+.victory .path-comparison {
+  background: rgba(255, 248, 218, 0.35);
+  border-color: rgba(93, 65, 18, 0.28);
+}
+
+.victory .path-node.correct,
+.victory .path-key.correct {
+  color: #145b37;
+}
+
+.victory .metric-row,
+.victory .decision-eyebrow {
+  border-color: rgba(93, 65, 18, 0.25);
+}
+
+.victory-message {
+  margin: 0 0 12px;
+  font-weight: 750;
+  color: #513b0c;
+}
+
+.victory-confetti {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.victory-confetti span {
+  position: absolute;
+  left: var(--launch-x);
+  bottom: -20px;
+  width: 8px;
+  height: 13px;
+  border-radius: 2px;
+  animation: victory-confetti-flight 4s both;
+}
+
+.victory-confetti span:nth-child(3n) {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+@keyframes victory-confetti-flight {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(0);
+    animation-timing-function: cubic-bezier(0.15, 0.7, 0.3, 1);
+  }
+  5% { opacity: 1; }
+  45% {
+    opacity: 1;
+    transform: translate3d(calc(var(--drift) * 0.5), calc(var(--lift) * -1), 0) rotate(calc(var(--spin) * 0.5));
+    animation-timing-function: cubic-bezier(0.55, 0, 0.85, 0.4);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--drift), 10vh, 0) rotate(var(--spin));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .victory-confetti { display: none; }
+  .victory-confetti span { animation: none; }
+}
+
 .path-comparison {
   display: grid;
   gap: 0.35rem;

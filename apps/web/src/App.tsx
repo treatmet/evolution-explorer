@@ -46,6 +46,7 @@ import { NodeHeading } from './components/NodeHeading';
 import { DEFAULT_NAME_FORM } from './config/naming';
 import { GeologicalBackdrop, GeologicalTimeline } from './components/GeologicalScene';
 import { getNodeEra } from './components/geologicalTime';
+import { VictoryConfetti } from './components/VictoryConfetti';
 
 const targetMetadata: TargetDifficultyMetadata[] = [
   { speciesId: 'homo-sapiens', familiarityScore: 0.98 },
@@ -533,6 +534,9 @@ function App() {
     session.phase === 'selecting-target' ||
     session.phase === 'results';
   const hasStartedGame = session.phase === 'active' || session.phase === 'results';
+  const isVictory = session.phase === 'results' &&
+    session.results?.reason === 'terminal-node' &&
+    session.results.arrivedNodeId === session.results.targetId;
   const sceneEraId = hasStartedGame ? getNodeEra(currentNode)?.id ?? 'unknown' : 'explore';
 
   const targetFamiliarityPercent = Math.round(configuredDifficulty.targetFamiliarity * 100);
@@ -1074,6 +1078,7 @@ function App() {
 
   return (
     <div className="app-shell">
+      {isVictory ? <VictoryConfetti /> : null}
       <main className={`viewport${hasStartedGame ? ' in-game' : ''}`} data-era={sceneEraId} aria-label="Scientific tree viewport">
         <GeologicalBackdrop key={sceneEraId} eraId={sceneEraId} />
         <canvas
@@ -1348,10 +1353,11 @@ function App() {
         </nav>
 
         <section
-          className={`decision-card panel${decisionPanelCollapsed ? ' collapsed' : ''}`}
+          className={`decision-card panel${decisionPanelCollapsed ? ' collapsed' : ''}${isVictory ? ' victory' : ''}`}
           aria-label="Decision lens preview"
         >
           <p className="label decision-eyebrow">Decision lens <span>Selected lineage</span></p>
+          {isVictory ? <p className="victory-message" role="status">Target reached. Perfect path!</p> : null}
           <div className="decision-card-header">
             {currentNode ? (
               <NodeHeading node={currentNode} showWikipediaLink={!hasStartedGame} />
@@ -1456,17 +1462,19 @@ function App() {
               <section className="path-comparison" aria-label="Path comparison">
                 <p className="path-legend">
                   <span className="path-key correct">Correct path</span>
-                  <span className="path-key incorrect">Incorrect choices</span>
+                  {!isVictory && <span className="path-key incorrect">Incorrect choices</span>}
                 </p>
-                <p className="result-path" aria-label="Correct path to target">
-                  <strong>Target path:</strong>{' '}
-                  {resultCorrectPathNodeIds.map((nodeId, index) => (
-                    <span key={nodeId}>
-                      {index > 0 ? <span className="path-separator"> → </span> : null}
-                      <span className="path-node correct">{nodeDisplayName(nodeId)}</span>
-                    </span>
-                  ))}
-                </p>
+                {!isVictory && (
+                  <p className="result-path" aria-label="Correct path to target">
+                    <strong>Target path:</strong>{' '}
+                    {resultCorrectPathNodeIds.map((nodeId, index) => (
+                      <span key={nodeId}>
+                        {index > 0 ? <span className="path-separator"> → </span> : null}
+                        <span className="path-node correct">{nodeDisplayName(nodeId)}</span>
+                      </span>
+                    ))}
+                  </p>
+                )}
                 <p className="result-path" aria-label="Your path">
                   <strong>Your path:</strong>{' '}
                   {resultAttemptPathNodeIds.map((nodeId, index) => (
