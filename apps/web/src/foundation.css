@@ -1,4 +1,5 @@
 :root {
+  color-scheme: dark;
   font-family: 'Space Grotesk', 'IBM Plex Sans', 'Segoe UI', sans-serif;
   color: #ebf0f1;
   background: #071317;
@@ -31,35 +32,30 @@ label[for],
 body {
   margin: 0;
   min-height: 100vh;
-  background:
-    radial-gradient(circle at 10% 20%, rgba(32, 96, 112, 0.35), transparent 42%),
-    radial-gradient(circle at 80% 10%, rgba(136, 98, 44, 0.28), transparent 38%),
-    linear-gradient(180deg, #061116 0%, #040a0d 100%);
+  background: #040e11;
 }
 
 .app-shell {
   min-height: 100vh;
-  padding: 16px;
+  padding: 0;
 }
 
 .viewport {
+  --card-width: 360px;
   position: relative;
-  min-height: calc(100vh - 32px);
-  border: 1px solid rgba(222, 233, 235, 0.14);
-  border-radius: 24px;
+  height: 100svh;
+  min-height: 680px;
   overflow: hidden;
-  background:
-    radial-gradient(circle at 12% 22%, rgba(101, 191, 152, 0.16), transparent 32%),
-    radial-gradient(circle at 82% 18%, rgba(105, 146, 205, 0.12), transparent 34%),
-    linear-gradient(120deg, rgba(14, 26, 30, 0.88), rgba(5, 12, 16, 0.95));
+  background: #061419;
 }
 
 .tree-canvas {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 0;
+  top: 158px;
+  left: 0;
+  width: calc(100% - var(--card-width) - 36px);
+  height: calc(100% - 228px);
+  z-index: 1;
   touch-action: none;
   cursor: grab;
 }
@@ -71,21 +67,25 @@ body {
 .panel {
   position: absolute;
   z-index: 2;
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(226, 240, 242, 0.2);
-  border-radius: 18px;
-  background: rgba(8, 20, 25, 0.72);
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(125, 211, 191, 0.26);
+  border-radius: 16px;
+  background: linear-gradient(145deg, rgba(21, 47, 47, 0.91), rgba(5, 19, 23, 0.94));
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
   padding: 12px 14px;
 }
 
 .top-hud {
   z-index: 3;
-  top: 16px;
+  top: 0;
   left: 50%;
   transform: translateX(-50%);
-  width: min(1320px, calc(100% - 32px));
-  padding: 10px 12px;
+  width: 100%;
+  padding: 14px 24px;
+  border-radius: 0;
+  border-width: 0 0 1px;
+  background: rgba(3, 17, 20, 0.88);
+  box-shadow: none;
 }
 
 .top-hud-row {
@@ -117,8 +117,8 @@ body {
   color: #e7f2f4;
   height: 40px;
   padding: 0 12px 0 8px;
-  min-width: 170px;
-  max-width: 340px;
+  min-width: 0;
+  max-width: 250px;
 }
 
 .hud-chip-button {
@@ -240,12 +240,15 @@ body {
 }
 
 .decision-card {
-  left: 50%;
-  transform: translateX(-50%);
-  bottom: 16px;
-  width: min(660px, calc(100% - 32px));
-  max-height: calc(100vh - 120px);
+  right: 24px;
+  top: 98px;
+  bottom: auto;
+  width: var(--card-width);
+  max-height: calc(100% - 122px);
   overflow-y: auto;
+  padding: 20px;
+  scrollbar-width: thin;
+  scrollbar-color: #375d58 transparent;
 }
 
 .decision-card-header {
@@ -345,8 +348,11 @@ body {
 .node-media img {
   display: block;
   max-width: 100%;
-  height: 100px;
+  width: 100%;
+  height: 170px;
   object-fit: contain;
+  border-radius: 10px;
+  background: rgba(1, 12, 15, 0.45);
 }
 
 .media-attribution,
@@ -508,16 +514,16 @@ input[type='range'] {
 }
 
 .ghost {
-  border: 1px solid rgba(236, 214, 143, 0.5);
+  border: 1px solid rgba(125, 211, 191, 0.38);
   border-radius: 10px;
-  background: rgba(236, 214, 143, 0.08);
-  color: #f2daa5;
-  padding: 0.4rem 0.65rem;
+  background: rgba(79, 157, 139, 0.08);
+  color: #c7eee2;
+  padding: 0.55rem 0.8rem;
   cursor: pointer;
 }
 
 .ghost:hover {
-  background: rgba(236, 214, 143, 0.18);
+  background: rgba(79, 157, 139, 0.22);
 }
 
 .ghost.danger {
@@ -561,7 +567,7 @@ input[type='range'] {
 
 .choice-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: 1fr;
   gap: 8px;
   margin-top: 0.6rem;
 }
@@ -571,7 +577,7 @@ input[type='range'] {
   border-radius: 10px;
   background: rgba(18, 47, 56, 0.65);
   color: #e7f2f4;
-  padding: 0.45rem 0.6rem;
+  padding: 0.7rem 0.8rem;
   text-align: left;
   cursor: pointer;
   display: flex;
@@ -691,32 +697,441 @@ li {
   margin: 0.2rem 0;
 }
 
+.app-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-right: 20px;
+  margin-right: 8px;
+  border-right: 1px solid rgba(125, 211, 191, 0.2);
+}
+
+.app-brand svg {
+  width: 30px;
+  height: 36px;
+  fill: #74e8c2;
+  stroke: #74e8c2;
+  stroke-width: 1.5;
+  filter: drop-shadow(0 0 8px rgba(116, 232, 194, 0.3));
+}
+
+.app-brand h1 {
+  font-size: 1.15rem;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.app-brand span {
+  font-size: 0.65rem;
+  color: #91b5b3;
+  letter-spacing: 0.04em;
+}
+
+.primary-action {
+  background: linear-gradient(120deg, #93f5cf, #3bc89e);
+  border-color: #80ebc5;
+  color: #04251f;
+  font-weight: 700;
+  box-shadow: 0 0 20px rgba(64, 214, 166, 0.12);
+}
+
+.primary-action:hover {
+  background: #a0f8d6;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+a:focus-visible,
+summary:focus-visible {
+  outline: 2px solid #a0f8d6;
+  outline-offset: 3px;
+}
+
+.decision-eyebrow {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(125, 211, 191, 0.18);
+  font-size: 0.65rem;
+}
+
+.decision-eyebrow span {
+  color: #89a6a5;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.decision-title-row h2 {
+  font-size: 1.4rem;
+}
+
+.popup-close {
+  width: 32px;
+  height: 32px;
+}
+
+.panel-chevron {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-width: 2px;
+}
+
+.metric-row {
+  padding-block: 10px;
+  border-block: 1px solid rgba(125, 211, 191, 0.14);
+}
+
+.trait-chip {
+  border-radius: 6px;
+  background: rgba(42, 100, 80, 0.18);
+}
+
+.geological-timeline {
+  position: absolute;
+  z-index: 2;
+  top: 96px;
+  left: 28px;
+  width: calc(100% - var(--card-width) - 80px);
+}
+
+.timeline-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.72rem;
+  color: #d3e4e1;
+  margin-bottom: 9px;
+}
+
+.timeline-unit,
+.timeline-current {
+  color: #91b5b3;
+}
+
+.timeline-track {
+  position: relative;
+  display: grid;
+  grid-template-columns: 0.8fr 1.2fr 1.8fr 1.4fr 1.2fr 1fr;
+  padding-bottom: 20px;
+}
+
+.timeline-era {
+  position: relative;
+  text-align: center;
+  font-size: 0.64rem;
+  padding: 5px 0;
+  background: var(--era-color);
+  border: 1px solid rgba(206, 227, 223, 0.3);
+  border-right: 0;
+  color: #e4eae7;
+}
+
+.era-hadean { --era-color: #61434d; }
+.era-archean { --era-color: #51476c; }
+.era-proterozoic { --era-color: #40516e; }
+.era-paleozoic { --era-color: #286267; }
+.era-mesozoic { --era-color: #3f684f; }
+.era-cenozoic { --era-color: #7a693b; }
+
+.timeline-era:last-of-type {
+  border-right: 1px solid rgba(206, 227, 223, 0.3);
+}
+
+.timeline-era.selected {
+  box-shadow: 0 0 18px rgba(127, 244, 206, 0.28), inset 0 0 0 1px #a0f8d6;
+  color: #fff;
+}
+
+.timeline-era.selected::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -4px;
+  width: 5px;
+  height: calc(100% + 8px);
+  border-radius: 3px;
+  background: #bbffe6;
+  box-shadow: 0 0 8px #63d8b6;
+}
+
+.timeline-era small,
+.timeline-now {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 0;
+  transform: translateX(-50%);
+  font-size: 0.58rem;
+  color: #a8c3c0;
+}
+
+.timeline-now {
+  top: auto;
+  right: 0;
+  left: auto;
+  bottom: 0;
+}
+
+.viewport-tools {
+  left: 24px;
+  bottom: 86px;
+  display: flex;
+  gap: 5px;
+  padding: 6px;
+  border-radius: 12px;
+}
+
+.viewport-tools .hud-icon-button {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  background: transparent;
+  border-radius: 6px;
+}
+
+.viewport-tools .hud-icon-button:hover {
+  background: rgba(116, 232, 194, 0.14);
+}
+
+.viewport-tools svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  vertical-align: middle;
+}
+
+.lineage-bar {
+  bottom: 0;
+  left: 0;
+  width: calc(100% - var(--card-width) - 48px);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 24px;
+  border-radius: 0 12px 0 0;
+  border-width: 1px 1px 0 0;
+}
+
+.lineage-bar > .label {
+  flex-shrink: 0;
+  font-size: 0.6rem;
+}
+
+.lineage-bar ol {
+  display: flex;
+  align-items: center;
+  overflow-x: auto;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  gap: 8px;
+  scrollbar-width: thin;
+}
+
+.lineage-bar li {
+  flex-shrink: 0;
+  font-size: 0.72rem;
+  color: #b1c9c5;
+  padding: 5px 9px;
+  border: 1px solid rgba(125, 211, 191, 0.22);
+  border-radius: 7px;
+}
+
+.lineage-bar li[aria-current] {
+  color: #acffe0;
+  border-color: #4c9f84;
+  background: rgba(53, 137, 105, 0.18);
+}
+
+.navigation-hint {
+  margin-left: auto;
+  color: #819e9c;
+  font-size: 0.62rem;
+  white-space: nowrap;
+}
+
+.geological-backdrop {
+  --scene-sky: #082930;
+  --scene-glow: #216a6a;
+  --scene-land: #0d3537;
+  --scene-front: #062326;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background: linear-gradient(180deg, #041114, var(--scene-sky) 65%, #06181c);
+}
+
+.scene-light {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 75% 40%, var(--scene-glow), transparent 65%);
+  opacity: 0.4;
+}
+
+.scene-landscape {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.65;
+}
+
+.scene-sun { fill: var(--scene-glow); opacity: 0.25; }
+.scene-distant { fill: var(--scene-land); opacity: 0.6; }
+.scene-mountain,
+.scene-foreground,
+.scene-forest { fill: var(--scene-front); color: var(--scene-front); }
+.scene-trunk,
+.scene-ground { fill: #041418; }
+.scene-lava { fill: #cb7042; opacity: 0.5; }
+.scene-mist { fill: #a6877c; opacity: 0.08; }
+.scene-water { fill: var(--scene-land); opacity: 0.3; }
+.scene-wave { fill: none; stroke: #65b0b9; stroke-width: 2; opacity: 0.15; }
+.scene-organisms { color: #6fc4bb; opacity: 0.24; }
+.scene-meadow { fill: var(--scene-land); }
+.scene-grass { fill: #143a2b; }
+
+.scene-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 42% 42%, rgba(3, 13, 17, 0.3) 15%, rgba(2, 10, 14, 0.55) 85%);
+}
+
+.scene-explore .scene-landscape,
+.scene-unknown .scene-landscape {
+  display: none;
+}
+
+.scene-explore {
+  --scene-sky: #07191e;
+  --scene-glow: #174b48;
+}
+
+.scene-explore::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(128, 211, 194, 0.1) 0.7px, transparent 0.7px);
+  background-size: 26px 26px;
+  mask-image: linear-gradient(transparent, #000 35%, transparent);
+}
+
+.scene-hadean { --scene-sky: #35221f; --scene-glow: #b16b47; --scene-land: #482d2b; --scene-front: #261e21; }
+.scene-archean { --scene-sky: #153039; --scene-glow: #54898b; --scene-land: #1c5157; --scene-front: #102b33; }
+.scene-proterozoic { --scene-sky: #15363f; --scene-glow: #468d9d; --scene-land: #245b66; --scene-front: #0a3039; }
+.scene-paleozoic { --scene-sky: #16362e; --scene-glow: #62876a; --scene-land: #295448; --scene-front: #0c2824; }
+.scene-mesozoic { --scene-sky: #303829; --scene-glow: #a19660; --scene-land: #485a3e; --scene-front: #182e24; }
+.scene-cenozoic { --scene-sky: #283b37; --scene-glow: #b4a96b; --scene-land: #485d3d; --scene-front: #213a2c; }
+
+@media (min-width: 1500px) {
+  .viewport { --card-width: 410px; }
+  .node-media img { height: 210px; }
+}
+
+@media (max-width: 1200px) and (min-width: 981px) {
+  .top-hud { padding-inline: 16px; }
+  .app-brand { padding-right: 8px; margin-right: 0; }
+  .app-brand span,
+  .hud-chip-label,
+  .navigation-hint { display: none; }
+  .top-hud-left,
+  .top-hud-right { gap: 6px; }
+  .hud-chip { max-width: 190px; }
+  .ghost { padding-inline: 9px; font-size: 0.75rem; }
+  .timeline-unit { display: none; }
+}
+
 @media (max-width: 980px) {
   .top-hud,
   .decision-card,
-  .hud-flyout {
+  .geological-timeline,
+  .lineage-bar {
     position: static;
     transform: none;
     width: 100%;
     max-width: none;
   }
 
-  .decision-card {
-    max-height: none;
-    overflow: visible;
-  }
-
-  .top-hud,
-  .decision-card {
-    margin-bottom: 12px;
-  }
-
   .viewport {
+    height: auto;
+    min-height: 100svh;
     padding: 0 0 12px;
   }
 
+  .tree-canvas {
+    position: relative;
+    display: block;
+    top: auto;
+    width: 100%;
+    height: 52svh;
+    min-height: 320px;
+    margin-top: 185px;
+  }
+
+  .top-hud {
+    position: absolute;
+    top: 0;
+    left: 0;
+    padding: 12px;
+    min-height: 125px;
+  }
+
   .top-hud-row {
-    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .top-hud-left { gap: 6px; }
+  .app-brand { padding-right: 10px; }
+  .app-brand span,
+  .hud-chip-label,
+  .timeline-unit,
+  .navigation-hint { display: none; }
+  .hud-chip { max-width: 180px; padding-right: 8px; }
+  .hud-chip-value { font-size: 0.75rem; }
+  .hud-chip-icon { width: 20px; height: 20px; }
+  .app-brand h1 { font-size: 0.95rem; }
+  .app-brand svg { width: 23px; }
+  .hud-icon-button { width: 34px; height: 34px; }
+  .hud-item { position: static; }
+  .hud-flyout {
+    top: calc(100% + 8px);
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-height: 55svh;
+    overflow-y: auto;
+  }
+
+  .geological-timeline {
+    position: absolute;
+    top: 140px;
+    left: 20px;
+    width: calc(100% - 40px);
+  }
+
+  .timeline-heading { font-size: 0.62rem; }
+  .timeline-era { font-size: 0.52rem; }
+  .lineage-bar { position: relative; border-radius: 0; padding: 10px 14px; }
+  .viewport-tools { top: 208px; bottom: auto; left: 12px; }
+
+  .decision-card {
+    position: relative;
+    top: auto;
+    right: auto;
+    width: calc(100% - 24px);
+    margin: 12px;
+    max-height: 70svh;
+    overflow-y: auto;
   }
 
   .top-hud-right {
@@ -732,11 +1147,24 @@ li {
     flex-wrap: wrap;
   }
 
-  .hud-chip {
-    max-width: none;
+}
+
+@media (max-width: 440px) {
+  .app-brand { border: 0; padding: 0; }
+  .app-brand div { display: none; }
+  .hud-chip { max-width: 165px; }
+  .top-hud-left { flex-wrap: nowrap; width: 100%; }
+  .top-hud-left > .hud-chip { flex: 1; }
+  .ghost { font-size: 0.72rem; padding: 7px 8px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .geological-backdrop {
+    animation: scene-reveal 600ms ease-out;
   }
 
-  .choice-grid {
-    grid-template-columns: 1fr;
+  @keyframes scene-reveal {
+    from { opacity: 0.5; }
+    to { opacity: 1; }
   }
 }

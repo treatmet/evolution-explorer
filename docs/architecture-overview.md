@@ -31,3 +31,27 @@ clear the pointer target.
 The application uses an open-hand cursor by default, with a pointing-hand cursor
 over rendered nodes and labels, enabled controls, links, and expandable summaries.
 
+## Visual shell and geological scenes
+
+The desktop canvas reserves space for the right-hand decision lens, top geological
+timeline, and bottom lineage trail. On narrow screens the tree and details stack.
+Camera fitting and hit testing use the actual canvas dimensions.
+
+Explore uses a static, subdued grid backdrop. Active games and results use original
+decorative SVG landscapes: volcanic Hadean, Archean ocean, Proterozoic marine life,
+Paleozoic fern forest, Mesozoic conifers, and Cenozoic grassland. These are atmospheric
+era illustrations, not reconstructions of the selected taxon or its habitat.
+The selected node's divergence age determines the scene; a divergence range midpoint,
+then extinction age, is used when a single divergence age is unavailable. Missing or
+invalid ages show a neutral scene and an explicit unresolved-age timeline label.
+Dataset ages may be estimates (see the data-refresh reference).
+
+The timeline uses labeled, non-proportional segments for readability, with boundaries
+at 4,600, 4,000, 2,500, 541, 252, 66, and 0 Ma. Boundary ages belong to the younger
+interval. Scene changes respect reduced-motion preferences. Mode badges are omitted;
+the landscape and available actions distinguish gameplay from exploration.
+
+Branches use gently bowed curves, descendant-weighted widths, and a subtle outer
+stroke; visited and scored paths retain their existing green/red semantics. Label
+backplates preserve readability over landscapes. Node sizing and hit areas are unchanged.
+

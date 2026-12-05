@@ -31,6 +31,8 @@ function setupRenderer() {
     save: vi.fn(),
     restore: vi.fn(),
     clearRect: vi.fn(),
+    moveTo: vi.fn(),
+    bezierCurveTo: vi.fn<CanvasRenderingContext2D['bezierCurveTo']>(),
     beginPath: vi.fn(),
     arc: vi.fn<CanvasRenderingContext2D['arc']>(),
     fill: vi.fn(),
@@ -88,6 +90,25 @@ describe('CanvasTreeRenderer node sizing', () => {
       expect(renderer.hitTest(400 + radius + 5, 300)).toBe(node.id);
       expect(renderer.hitTest(400 + radius + 7, 300)).toBeNull();
     }
+  });
+
+});
+
+describe('CanvasTreeRenderer organic branches', () => {
+    it('bows even horizontal branches while keeping their endpoints and node hits aligned', () => {
+      const { renderer, context } = setupRenderer();
+      renderer.setCamera({ x: 0, y: 0, zoom: 1, viewportWidth: 800, viewportHeight: 600 });
+      renderer.setNodes([
+        makeNode({ id: 'parent', childIds: ['child'] }),
+        makeNode({ id: 'child', parentId: 'parent', worldX: 200 })
+      ]);
+      renderer.render(16);
+
+      expect(context.moveTo).toHaveBeenCalledWith(400, 300);
+      expect(context.bezierCurveTo).toHaveBeenCalledWith(484, 293, 516, 293, 600, 300);
+      expect(context.stroke).toHaveBeenCalledTimes(4);
+      expect(renderer.hitTest(400, 300)).toBe('parent');
+      expect(renderer.hitTest(600, 300)).toBe('child');
   });
 });
 

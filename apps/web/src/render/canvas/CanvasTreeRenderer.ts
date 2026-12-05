@@ -191,9 +191,11 @@ export class CanvasTreeRenderer implements TreeRenderer {
         continue;
       }
 
-      const forwardDelta = Math.max(24, Math.abs(x2 - x1) * 0.45);
+      const forwardDelta = Math.max(24, Math.abs(x2 - x1) * 0.42);
       const controlX1 = x1 + forwardDelta;
       const controlX2 = x2 - forwardDelta;
+      const bend = clamp(-18, 18, (y2 - y1) * 0.08);
+      const sway = Math.min(12, Math.abs(x2 - x1) * 0.035);
 
       ctx.strokeStyle = node.pathStatus === 'correct'
         ? 'rgba(91, 255, 147, 0.92)'
@@ -201,18 +203,26 @@ export class CanvasTreeRenderer implements TreeRenderer {
           ? 'rgba(255, 91, 112, 0.92)'
           : node.isOnVisitedPath
             ? 'rgba(126, 255, 211, 0.8)'
-            : 'rgba(111, 149, 160, 0.45)';
+            : 'rgba(111, 185, 172, 0.48)';
 
-      ctx.lineWidth = node.pathStatus
+      const branchWidth = node.pathStatus
         ? clamp(2.4, 6, 2 + this.camera.zoom * 3)
         : node.isOnVisitedPath
           ? clamp(1.8, 5, 1.5 + this.camera.zoom * 2.6)
-          : clamp(1, 2.8, 0.8 + this.camera.zoom * 1.2);
+          : clamp(1, 3.2, 0.7 + this.camera.zoom * 0.7 + Math.log2(node.descendantLeafCount + 1) * 0.22);
 
       ctx.beginPath();
       ctx.moveTo(x1, y1);
-      ctx.bezierCurveTo(controlX1, y1, controlX2, y2, x2, y2);
+      ctx.bezierCurveTo(controlX1, y1 + bend - sway, controlX2, y2 - bend - sway, x2, y2);
+      ctx.lineWidth = branchWidth + 4;
+      ctx.globalAlpha = 0.1;
       ctx.stroke();
+      ctx.globalAlpha = 1;
+      ctx.lineWidth = branchWidth;
+      ctx.shadowColor = node.pathStatus === 'incorrect' ? '#ff5b70' : '#72f5cd';
+      ctx.shadowBlur = node.isOnVisitedPath || node.pathStatus ? 9 : 0;
+      ctx.stroke();
+      ctx.shadowBlur = 0;
     }
 
     ctx.restore();
@@ -284,6 +294,8 @@ export class CanvasTreeRenderer implements TreeRenderer {
       const innerRadius = Math.max(5, radius - 2.6);
 
       if (node.isCurrent) {
+        ctx.shadowColor = node.pathStatus === 'incorrect' ? '#ff5b70' : '#72f5cd';
+        ctx.shadowBlur = 18;
         ctx.beginPath();
         ctx.arc(x, y, radius + 9, 0, Math.PI * 2);
         ctx.fillStyle = node.pathStatus === 'incorrect'
@@ -292,6 +304,7 @@ export class CanvasTreeRenderer implements TreeRenderer {
             ? 'rgba(91, 255, 147, 0.18)'
             : 'rgba(120, 255, 210, 0.18)';
         ctx.fill();
+        ctx.shadowBlur = 0;
       }
 
       ctx.beginPath();
@@ -329,7 +342,7 @@ export class CanvasTreeRenderer implements TreeRenderer {
         ctx.fillRect(x - innerRadius, y - innerRadius, innerRadius * 2, innerRadius * 2);
 
         ctx.fillStyle = 'rgba(240, 247, 249, 0.92)';
-        ctx.font = `${Math.max(8, Math.round(innerRadius * 0.72))}px Space Grotesk, sans-serif`;
+        ctx.font = `${Math.max(8, Math.round(innerRadius * 0.72))}px "Segoe UI", sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(node.fallbackMonogram ?? '?', x, y + 1);
@@ -349,7 +362,7 @@ export class CanvasTreeRenderer implements TreeRenderer {
   ): void {
     const fontPx = clamp(9, 15, 10 + Math.log2(Math.max(this.camera.zoom, 0.12)) * 1.8);
     ctx.save();
-    ctx.font = `${fontPx}px Space Grotesk, sans-serif`;
+    ctx.font = `${fontPx}px "Segoe UI", sans-serif`;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     this.labelHitRects = [];
@@ -392,6 +405,8 @@ export class CanvasTreeRenderer implements TreeRenderer {
 
       addRectToGrid(box, grid, gridSize);
 
+      ctx.fillStyle = 'rgba(3, 17, 20, 0.78)';
+      ctx.fillRect(box.x, box.y, box.width, box.height);
       ctx.fillStyle = candidate.node.isCurrent
         ? '#d9ffe9'
         : candidate.node.isHovered

@@ -44,6 +44,8 @@ import { LinkedDescription } from './components/LinkedDescription';
 import { MediaAttribution, TreeMediaCredits } from './components/MediaAttribution';
 import { NodeHeading } from './components/NodeHeading';
 import { DEFAULT_NAME_FORM } from './config/naming';
+import { GeologicalBackdrop, GeologicalTimeline } from './components/GeologicalScene';
+import { getNodeEra } from './components/geologicalTime';
 
 const targetMetadata: TargetDifficultyMetadata[] = [
   { speciesId: 'homo-sapiens', familiarityScore: 0.98 },
@@ -531,6 +533,7 @@ function App() {
     session.phase === 'selecting-target' ||
     session.phase === 'results';
   const hasStartedGame = session.phase === 'active' || session.phase === 'results';
+  const sceneEraId = hasStartedGame ? getNodeEra(currentNode)?.id ?? 'unknown' : 'explore';
 
   const targetFamiliarityPercent = Math.round(configuredDifficulty.targetFamiliarity * 100);
 
@@ -1071,7 +1074,8 @@ function App() {
 
   return (
     <div className="app-shell">
-      <main className="viewport" aria-label="Scientific tree viewport">
+      <main className={`viewport${hasStartedGame ? ' in-game' : ''}`} data-era={sceneEraId} aria-label="Scientific tree viewport">
+        <GeologicalBackdrop key={sceneEraId} eraId={sceneEraId} />
         <canvas
           ref={canvasRef}
           className={`tree-canvas${hoveredNodeId !== null ? ' node-hovered' : ''}`}
@@ -1087,13 +1091,14 @@ function App() {
         <section className="top-hud panel" aria-label="Inline control bar">
           <div className="top-hud-row">
             <div className="top-hud-left">
-              <div
-                className="hud-chip mode-indicator"
-                aria-label={`Current mode: ${hasStartedGame ? 'Game' : 'Explore'}`}
-              >
-                <span className="hud-chip-icon" aria-hidden="true">{hasStartedGame ? 'G' : 'E'}</span>
-                <span className="hud-chip-label">Mode</span>
-                <span className="hud-chip-value">{hasStartedGame ? 'Game' : 'Explore'}</span>
+              <div className="app-brand">
+                <svg viewBox="0 0 32 36" aria-hidden="true">
+                  <path d="M16 32V7 M16 25 6 19V10 M16 20 26 14V5 M16 13 10 7 M16 29 27 24 M6 19 2 16" />
+                  <circle cx="16" cy="5" r="2" /><circle cx="6" cy="8" r="2" />
+                  <circle cx="26" cy="3" r="2" /><circle cx="10" cy="5" r="2" />
+                  <circle cx="28" cy="23" r="2" /><circle cx="2" cy="14" r="2" />
+                </svg>
+                <div><h1>EVO-TREE</h1><span>Evolution navigation</span></div>
               </div>
 
               <div className="hud-chip" title={targetScientificName} aria-label="Current target species">
@@ -1277,7 +1282,7 @@ function App() {
 
             <div className="top-hud-right">
               <div className="actions-row top-actions-row" aria-label="Top action menu">
-                <button type="button" className="ghost" onClick={pickNewTarget}>
+                <button type="button" className="ghost primary-action" onClick={pickNewTarget}>
                   {hasStartedGame ? 'New Target' : 'Start Game'}
                 </button>
 
@@ -1324,10 +1329,29 @@ function App() {
           </div>
         </section>
 
+        <GeologicalTimeline node={currentNode} inGame={hasStartedGame} />
+        <div className="viewport-tools panel" aria-label="Tree camera controls">
+          <button type="button" className="hud-icon-button" aria-label="Zoom in" onClick={() => zoomAt(cameraRef.current.viewportWidth / 2, cameraRef.current.viewportHeight / 2, 1.25)}>+</button>
+          <button type="button" className="hud-icon-button" aria-label="Zoom out" onClick={() => zoomAt(cameraRef.current.viewportWidth / 2, cameraRef.current.viewportHeight / 2, 0.8)}>-</button>
+          <button type="button" className="hud-icon-button" aria-label="Fit entire tree" onClick={() => animateCameraTo(fitCameraToBounds(renderModel.bounds, cameraRef.current.viewportWidth, cameraRef.current.viewportHeight))}>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 2H2v5 M13 2h5v5 M2 13v5h5 M18 13v5h-5" /></svg>
+          </button>
+        </div>
+        <nav className="lineage-bar panel" aria-label="Current lineage">
+          <span className="label">Current lineage</span>
+          <ol>
+            {getLineage(playableTree, session.currentNodeId).map((nodeId) => (
+              <li key={nodeId} aria-current={nodeId === session.currentNodeId ? 'location' : undefined}>{nodeDisplayName(nodeId)}</li>
+            ))}
+          </ol>
+          <span className="navigation-hint">Drag to pan / Scroll to zoom</span>
+        </nav>
+
         <section
           className={`decision-card panel${decisionPanelCollapsed ? ' collapsed' : ''}`}
           aria-label="Decision lens preview"
         >
+          <p className="label decision-eyebrow">Decision lens <span>Selected lineage</span></p>
           <div className="decision-card-header">
             {currentNode ? (
               <NodeHeading node={currentNode} showWikipediaLink={!hasStartedGame} />
